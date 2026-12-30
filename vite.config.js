@@ -14,27 +14,26 @@ export default defineConfig({
       // Registered in src/registerSW.js: the plugin's own auto-update helper
       // reloads open pages, which would lose unsaved lyrics.
       injectRegister: false,
-      manifest: false,
+      // Lets phones and desktops install the app
+      manifest: {
+        name: 'Lyric Scroller',
+        short_name: 'Lyrics',
+        description: 'Paste song lyrics and auto-scroll through them at your own speed.',
+        display: 'standalone',
+        background_color: '#0E0F12',
+        theme_color: '#0E0F12',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      includeManifestIcons: false, // already matched by globPatterns
       workbox: {
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'google-fonts-stylesheets' },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-files',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-        ],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
       },
     }),
   ],
