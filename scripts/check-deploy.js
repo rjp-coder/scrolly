@@ -89,9 +89,17 @@ while (!(await siteIsUpdated())) {
   await sleep(SITE_POLL_MS)
 }
 
-const results = await Promise.all(
-  files.map(async (file) => ((await live(file).catch(() => null))?.ok ? null : file)),
-)
+// Retry, so that one network blip isn't reported as a missing file
+async function isServed(file) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1) await sleep(2000)
+    const res = await live(file).catch(() => null)
+    if (res?.ok) return true
+  }
+  return false
+}
+
+const results = await Promise.all(files.map(async (file) => ((await isServed(file)) ? null : file)))
 const missing = results.filter(Boolean)
 if (missing.length) fail(`sw.js is updated, but these files are missing: ${missing.join(', ')}`)
 
